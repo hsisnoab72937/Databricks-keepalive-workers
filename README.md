@@ -4,7 +4,43 @@
 
 Databricks部署节点视频教程：https://youtu.be/r35kK77PlLg
 
-## 部署指南
+## 青龙面板（QingLong）脚本使用
+
+除 Cloudflare Workers 外，本项目已内置适配青龙面板的纯脚本：databricks_keepalive_ql.js，可直接在青龙中定时运行。
+
+- 脚本路径：databricks_keepalive_ql.js
+- 运行方式（示例 cron）：
+  - */5 * * * *  node /ql/data/scripts/<你的仓库目录>/databricks_keepalive_ql.js
+
+环境变量（任意一种方式即可）：
+1) 单账号：
+   - DATABRICKS_HOST     例如：https://abc-123456789.cloud.databricks.com
+   - DATABRICKS_TOKEN    Databricks 访问 Token
+
+2) 多账号（两种格式择一）：
+   - DATABRICKS_ACCOUNTS  多个账号用换行或 & 分隔；每个账号使用 “#” 连接 host 与 token
+       例：
+       https://h1.cloud.databricks.com#dapi_xxx&https://h2.cloud.databricks.com#dapi_xxx
+       或：
+       https://h1.cloud.databricks.com#dapi_xxx\nhttps://h2.cloud.databricks.com#dapi_xxx
+   - DATABRICKS_HOSTS 与 DATABRICKS_TOKENS 对位（& 分隔）
+       例：
+       DATABRICKS_HOSTS="https://h1.cloud.databricks.com&https://h2.cloud.databricks.com"
+       DATABRICKS_TOKENS="dapi_xxx&dapi_xxx"
+
+Telegram 推送（优先使用青龙自带 sendNotify）：
+- 脚本会优先加载青龙面板的 sendNotify 并调用 notify.sendNotify(title, content)
+- 若未找到 sendNotify，则回退到直连 Telegram：
+  - TG_BOT_TOKEN、TG_USER_ID（或兼容 BOT_TOKEN、CHAT_ID）
+  - 可选：TG_API_HOST（默认 api.telegram.org）
+
+推送策略：
+- 仅在发现 App 离线、尝试启动成功/失败时推送；正常巡检不推送，以减少骚扰
+- 若本次任务存在启动动作或失败，会追加发送一条汇总消息
+
+---
+
+## 部署指南（Cloudflare Workers）
 
 ### 1. 准备工作
 
